@@ -184,8 +184,11 @@ public class EcbExchangeRateProviderTests
         Func<Task> act = () => provider.GetCurrencyLiveRatesAsync("eur");
 
         await act.Should().NotThrowAsync();
-        _loggerMock.Verify(l => l.ErrorAsync("ECB exchange rate provider", It.IsAny<Exception>(), It.IsAny<Customer>()),
+        _loggerMock.Verify(l => l.ErrorAsync("ECB exchange rate provider",
+                It.Is<Exception>(e => e is HttpRequestException && e.Message == "Simulated network failure"),
+                It.Is<Customer>(c => c == null)),
             Times.Once);
+        _loggerMock.Invocations.Count(i => i.Method.Name == nameof(ILogger.ErrorAsync)).Should().Be(1);
     }
 
     // Contract #9: after a provider-level (HTTP) failure, EUR-only results (the seeded EUR @ rate 1)
@@ -213,8 +216,11 @@ public class EcbExchangeRateProviderTests
         Func<Task> act = () => provider.GetCurrencyLiveRatesAsync("eur");
 
         await act.Should().NotThrowAsync();
-        _loggerMock.Verify(l => l.ErrorAsync("ECB exchange rate provider", It.IsAny<Exception>(), It.IsAny<Customer>()),
+        _loggerMock.Verify(l => l.ErrorAsync("ECB exchange rate provider",
+                It.Is<Exception>(e => e is System.Xml.XmlException),
+                It.Is<Customer>(c => c == null)),
             Times.Once);
+        _loggerMock.Invocations.Count(i => i.Method.Name == nameof(ILogger.ErrorAsync)).Should().Be(1);
     }
 
     #region Nested test doubles
